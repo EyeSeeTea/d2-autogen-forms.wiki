@@ -2,7 +2,7 @@
 
 ## General information
 
-d2-autogen-forms is a tool that generates custom forms for datasets. It is developed using [d2-reports](https://github.com/EyeSeeTea/d2-reports). The DHIS2 data entry app provides a default view for users to collect information for different datasets. However, users can add any custom form (in any valid HTML, CSS, and JS) and modify the default view. This allows users to tailor the data entry app to their specific needs.
+d2-autogen-forms is a tool that generates custom forms for datasets. It is developed using [d2-autogen-forms](https://github.com/EyeSeeTea/d2-autogen-forms). The DHIS2 data entry app provides a default view for users to collect information for different datasets. However, users can add any custom form (in any valid HTML, CSS, and JS) and modify the default view. This allows users to tailor the data entry app to their specific needs.
 
 ## How it works
 
@@ -485,6 +485,36 @@ We might also need to add a different formula for each column, for this we can u
         },
         "Public Sector": {
           "formula": "<%= Math.round((DATA_ELEMENT_PUB/DATA_ELEMENT_PUB_TOTAL )*100) %>"
+        }
+      }
+    }
+  }
+}
+```
+
+### indicators
+
+Support for indicators works for viewType: `table`, `grid`, `grid-with-periods` and `grid-with-cat-option-combos`. By default indicators will be rendered at the end of each section.
+
+Indicators must be added in a dataSet:
+
+![image](https://github.com/EyeSeeTea/d2-autogen-forms/assets/461124/18862798-4bb6-43c3-8a3d-5b436dd82a0e)
+
+and then in the section we want them to show up:
+
+![image](https://github.com/EyeSeeTea/d2-autogen-forms/assets/461124/57f9f667-6f59-4bd3-9bfa-b6617b306f0a)
+
+For viewTypes: `table` and `grid-with-periods` we can modify the position of an indicator referencing it by its code:
+
+```json
+{
+  "SECTION_CODE": {
+    "indicators": {
+      "MY_INDICATOR_CODE": {
+        "position": {
+          // showing indicator MY_INDICATOR_CODE after dataElement MY_DATA_ELEMENT_CODE
+          "dataElement": "MY_DATA_ELEMENT_CODE",
+          "direction": "after" // before is the other valid value
         }
       }
     }
