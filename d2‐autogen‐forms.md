@@ -85,7 +85,9 @@ An example:
 ### View Types
 
 #### View mode: Table
-
+```
+  viewType: "table"
+```
 Data elements will be shown in the first column and the value in the second.
 
 An example, a section with data elements:
@@ -102,7 +104,9 @@ ITNs - Implemented |                |
 ```
 
 #### View mode: Grid
-
+```
+  viewType: "grid"
+```
 Data elements will by grouped by rows and columns using **formName**/**name** and `" - "` as a separator of subsection / data element.
 
 An example, a section with data elements:
@@ -120,7 +124,7 @@ ITNs - Basic    |                |                    |
 ITNs - Extended |                |                    |
 ```
 
-NOTE: The section processor detects if all the data elements are indexed, and in that case a special. An example:
+NOTE: In this special case, the section processor detects if all the data elements are indexed and groups them accordingly. An example:
 
 Data elements:
 
@@ -138,7 +142,9 @@ Output:
 ```
 
 #### View mode: Grid with periods
-
+```
+  viewType: "grid-with-periods"
+```
 Data elements will by grouped by rows and subrows using **formName**/**name** and `" - "` as a separator of subsections.
 
 An example, a section with data elements:
@@ -175,15 +181,69 @@ ITNs - Extended  | Policy Implemented  |        |        |         |
 ```
 
 #### View mode: Grid with totals
+```
+  viewType: "grid-with-totals"
+```
+This view type renders the table of data elements with cells that have the calculated total for each column. The configuration in sections with `grid-with-totals` view type must also include a `calculateTotals` object. In `calculateTotals`, each data element that that is used in the calculations is defined as follows:
+```
+  "calculateTotals": {
+    "DE_CODE": {
+      "disabled": false,
+      "totalDeCode": "DE_CODE_TOTAL"
+    },
+    "DE_CODE_TOTAL": {
+      "disabled": true,
+    }
+  }
+```
+where `DE_CODE` is any data element that will be added to make the total and `DE_CODE_TOTAL` is any data element that represents the total value. Data entry cells containing the total data elements are disabled.
+    
+For example, we could have a section with these data elements with category option combos:
+        Data element                                Category option combos
+    - ITNs - Extended                         [Public, Private, Community, Combined]
+    - ITNs - Total                            [default]
+    - ITNs - Basic                            [default]
+    - Policy - Extended                       [Public, Private, Community, Combined]
+    - Policy - Total                          [default]
+    - Policy - Basic                          [default]
+
+This view type will then create this table:
+
+                                           |                   Extended                      |
+                        |      Basic       |  Public  |  Private  |  Combined  |  Community  |  Total
+    ----------------------------------------------------------------------------------------------------
+    ITNs                |                  |          |           |            |             |
+    Policy              |                  |          |           |            |             |
 
 #### View mode: Grid with combos
+```
+  viewType: "grid-with-combos"
+```
+In this view type, the category option combos are represented as the rows in the table and the data elements are represented as the columns (headers). For example, if we have a section with these data elements and corresponding category option combos:
+
+        Data element                                Category option combos
+    - ITNs - Basic                            [Public, Private, Community, Combined]
+    - ITNs - Extended                         [Public, Private, Community, Combined]
+    - ITNs - Policy                           [Public, Private, Community, Combined]
+
+This view type will create this table:
+
+                                         |              ITNs                 |                          
+                                         |  Basic   |  Extended |   Policy   |
+  ----------------------------------------------------------------------------
+    Public                               |          |           |            |             
+    Private                              |          |           |            |             
+    Community                            |          |           |            |             
+    Combined                             |          |           |            |             
+                
 
 #### View mode: Grid with category option combos
-
+```
+  viewType: "grid-with-cat-option-combos"
+```
 This is the default data entry form, where the data elements and category option combinations.
 
-An example for section ITNs:
-
+An example for section ITNs:            
           Data element                                Category option combos
     - ITNs - Basic                            [Public, Private, Community, Combined]
     - ITNs - Extended - Written Policy        [Public, Private, Community, Combined]
@@ -200,6 +260,10 @@ An example for section ITNs:
                      | Policy Extra        |          |           |            |             |
 
 #### View mode: Grid with subnational OUs
+```
+  viewType: "grid-with-subnational-ous"
+```
+
 
 ## Installation
 
@@ -301,14 +365,11 @@ We can add `rules` to a specific data element to modify the state of other dataE
   }
 }
 ```
-
 A rule has two params:
-
 - data elements to be affected and
 - a condition that will be compared against the value of the current data element.
 
-And two types:
-
+And two rule types:
 - `disabled`
 - `visible`
 
@@ -316,6 +377,14 @@ Here we are adding a `disabled` rule and a `visible` rule for the dataElement wi
 
 - When the value of the dataElement `DATA_ELEMENT_CODE` is equal to `false`, the data elements `DATA_ELEMENT_CODE_1` and `DATA_ELEMENT_CODE_2` will be disabled.
 - When the value of `DATA_ELEMENT_CODE` is equal to false, the data element with code `DATA_ELEMENT_CODE` is hidden.
+
+Rule conditions can be boolean values wrapped in a string *(as shown above)* or calculations, for example: "< 80", "!== 20". This is the list of supported operators:
+- Less than: <
+- Greater than: >
+- Less than or equal to: <=
+- Greater than or equal to: >=
+- Not equal: !=, !==
+- Equal: ==, === 
 
 ### styles
 
@@ -478,7 +547,16 @@ We might also need to add a different formula for each column, for this we can u
       ],
       "formulas": {
         "Community based": {
-          "formula": "<%= Math.round((DATA_ELEMENT_COMM/DATA_ELEMENT_COMM_TOTAL)*100) %>"
+          "formula": "<%= Math.round((DATA_ELEMENT_COMM/DATA_ELEMENT_COMM_TOTAL)*100) %>",
+          "rules": {
+            "dataElements": [],
+            "condition": {
+              "visible": {
+                "dataElements": ["DATA_ELEMENT_CODE_3"],
+                "condition": "< 80"
+              }
+            }
+          }
         },
         "Private Sector": {
           "formula": "<%= Math.round((DATA_ELEMENT_PRIV/DATA_ELEMENT_PRIV_TOTAL)*100) %>"
@@ -491,6 +569,7 @@ We might also need to add a different formula for each column, for this we can u
   }
 }
 ```
+The `rules` config can similarly be applied to totals as shown above. 
 
 ### indicators
 
