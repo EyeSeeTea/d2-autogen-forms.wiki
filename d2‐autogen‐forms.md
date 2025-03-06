@@ -228,13 +228,15 @@ In this view type, the category option combos are represented as the rows in the
 
 This view type will create this table:
 
-                                         |              ITNs                 |                          
-                                         |  Basic   |  Extended |   Policy   |
-  ----------------------------------------------------------------------------
-    Public                               |          |           |            |             
-    Private                              |          |           |            |             
-    Community                            |          |           |            |             
-    Combined                             |          |           |            |             
+    
+                          |              ITNs                 |                          
+                          |  Basic   |  Extended |   Policy   |
+      ----------------------------------------------------------------------------
+        Public            |          |           |            |             
+        Private           |          |           |            |             
+        Community         |          |           |            |             
+        Combined          |          |           |            |   
+            
                 
 
 #### View mode: Grid with category option combos
@@ -264,6 +266,10 @@ An example for section ITNs:
   viewType: "grid-with-subnational-ous"
 ```
 
+#### View mode: Matrix Grid
+```
+  viewType: "matrix-grid"
+```
 
 ## Installation
 
