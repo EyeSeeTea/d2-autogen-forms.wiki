@@ -430,12 +430,14 @@ Sections can be customized as tabs.
 
 The sections will be arranged as tabs according to the `order` property which must always be a float.
 
-- All sections with the same order number before the decimal will be in the same tab
+- All sections with the same "tab" number before the decimal will be in the same tab.
 - The sections in each tab will be arranged according to the order number after the decimal in an ascending order.
+- `tabs.order` can support string or number types. String types are most preferred when the section order number is greater than 9 e.g. 0.10, 1.11, 2.21.
 
 ### texts
 
-Texts in different parts of the section can be customized. They can either be stored as strings or referenced from a constant that stores the string.
+Texts in different parts of the section can be customized. They can either be stored as strings or referenced from a constant that stores the string. `texts.totals` can be further customized to accept an array of strings, but only in cases where there are multiple total rows.
+
 
 ```json
 {
@@ -446,7 +448,7 @@ Texts in different parts of the section can be customized. They can either be st
     "footer": "Footer text",
     "name": "Section name text",
     "rowTotals": "Row totals",
-    "totals": "Column totals text"
+    "totals": ["Column totals text 1", "Column totals text 2"]
   }
 }
 ```
@@ -526,11 +528,9 @@ or we can use a constant code:
 
 ```json
 {
-  "texts": {
-    "totals": {
-      "dataElementsCodes": ["DATA_ELEMENT_1", "DATA_ELEMENT_2"],
-      "formula": "<%= DATA_ELEMENT_1+DATA_ELEMENT_2 %>"
-    }
+  "totals": {
+    "dataElementsCodes": ["DATA_ELEMENT_1", "DATA_ELEMENT_2"],
+    "formula": "<%= DATA_ELEMENT_1+DATA_ELEMENT_2 %>"
   }
 }
 ```
@@ -541,41 +541,68 @@ We might also need to add a different formula for each column, for this we can u
 
 ```json
 {
-  "texts": {
-    "totals": {
-      "dataElementCodes": [
-        "DATA_ELEMENT_COMM",
-        "DATA_ELEMENT_COMM_TOTAL",
-        "DATA_ELEMENT_PRIV",
-        "DATA_ELEMENT_PRIV_TOTAL",
-        "DATA_ELEMENT_PUB",
-        "DATA_ELEMENT_PUB_TOTAL"
-      ],
-      "formulas": {
-        "Community based": {
-          "formula": "<%= Math.round((DATA_ELEMENT_COMM/DATA_ELEMENT_COMM_TOTAL)*100) %>",
-          "rules": {
-            "dataElements": [],
-            "condition": {
-              "visible": {
-                "dataElements": ["DATA_ELEMENT_CODE_3"],
-                "condition": "< 80"
-              }
+  "totals": {
+    "dataElementCodes": [
+      "DATA_ELEMENT_COMM",
+      "DATA_ELEMENT_COMM_TOTAL",
+      "DATA_ELEMENT_PRIV",
+      "DATA_ELEMENT_PRIV_TOTAL",
+      "DATA_ELEMENT_PUB",
+      "DATA_ELEMENT_PUB_TOTAL"
+    ],
+    "formulas": {
+      "Community based": {
+        "formula": "<%= Math.round((DATA_ELEMENT_COMM/DATA_ELEMENT_COMM_TOTAL)*100) %>",
+        "rules": {
+          "dataElements": [],
+          "condition": {
+            "visible": {
+              "dataElements": ["DATA_ELEMENT_CODE_3"],
+              "condition": "< 80"
             }
           }
-        },
-        "Private Sector": {
-          "formula": "<%= Math.round((DATA_ELEMENT_PRIV/DATA_ELEMENT_PRIV_TOTAL)*100) %>"
-        },
-        "Public Sector": {
-          "formula": "<%= Math.round((DATA_ELEMENT_PUB/DATA_ELEMENT_PUB_TOTAL )*100) %>"
         }
+      },
+      "Private Sector": {
+        "formula": "<%= Math.round((DATA_ELEMENT_PRIV/DATA_ELEMENT_PRIV_TOTAL)*100) %>"
+      },
+      "Public Sector": {
+        "formula": "<%= Math.round((DATA_ELEMENT_PUB/DATA_ELEMENT_PUB_TOTAL )*100) %>"
       }
     }
   }
 }
 ```
-The `rules` config can similarly be applied to totals as shown above. 
+The `rules` config can similarly be applied to totals as shown above.
+
+Multiple total rows can also be configured in sections with `grid`, `grid-with-cat-option-combo` and `grid-with-periods` view types. The config to support multiple total rows is as follows:
+
+```json
+{
+  "texts": {
+    "totals": [
+      "TOTALS_TEXT_1",
+      "TOTALS_TEXT_2"
+    ]
+  },
+  "totals": {
+    "TOTALS_TEXT_1": {
+      "dataElementsCodes": ["DATA_ELEMENT_1", "DATA_ELEMENT_2"],
+      "formula": "<%= DATA_ELEMENT_1+DATA_ELEMENT_2 %>"
+    },
+    "TOTALS_TEXT_2": {
+      "dataElementsCodes": [
+        "DATA_ELEMENT_1",
+        "DATA_ELEMENT_2",
+        "DATA_ELEMENT_3"
+      ],
+      "formula": "<%= DATA_ELEMENT_1+DATA_ELEMENT_2-DATA_ELEMENT_3 %>"
+    }
+  }
+}
+``` 
+
+As seen above, when there are multiple total rows, there must also be multiple corresponding total texts.
 
 ### indicators
 
