@@ -261,6 +261,31 @@ An example for section ITNs:
     ITNs - Extended  | Policy Implemented  |          |           |            |             |
                      | Policy Extra        |          |           |            |             |
 
+#### View mode: Disaggregated category option combos grid
+```
+  viewType: "disaggregated-cocs-grid"
+```
+In this view type, sections with disaggregated data elements are converted into a grid format with one category represented in the columns and the other in the rows.
+
+For example, if we have a section with these data elements and corresponding categories category option combos:
+
+    Data element                                        Categories                                      Category option combos
+    ITNs - By age group and gender                      Age group => [0-12, 12-18, 18-24, 25-49, 50+]   "0-12, Male", "0-12, Female", "12-18, Male", "12-18, Female", "18-24, Male", "18-24, Female", "25-49, Male", "25-49, Female", "50+, Male", "50+, Female"
+                                                        Gender => [Male, Female]
+    ITNs - By age group and gender (Policy Extra)       Age group => [0-12, 12-18, 18-24, 25-49, 50+]   "0-12, Male", "0-12, Female", "12-18, Male", "12-18, Female", "18-24, Male", "18-24, Female", "25-49, Male", "25-49, Female", "50+, Male", "50+, Female" 
+                                                      Gender => [Male, Female]
+
+The grouping will be done with the separator (", ").
+This will create this table:
+```
+            |   ITNs - By age group and gender                        |  ITNs - By age group and gender (Policy Extra)                         
+    ---------------------------------------------------------------------------------------------------------------------------
+            |   0-12    |   12-18   |   18-24   |   25-49   |   50+   |   0-12   |   12-18   |   18-24   |   25-49   |   50+   |  
+    ---------------------------------------------------------------------------------------------------------------------------|    
+    Female  |           |           |           |           |         |          |           |           |           |         |
+    Male    |           |           |           |           |         |          |           |           |           |         |
+```
+
 #### View mode: Grid with subnational OUs
 ```
   viewType: "grid-with-subnational-ous"
