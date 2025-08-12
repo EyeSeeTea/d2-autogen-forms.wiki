@@ -6,16 +6,20 @@ d2-autogen-forms is a tool that generates custom forms for datasets. It is devel
 
 ## How it works
 
-Different functionalities can be added to each data element in the dataset by configuring certain settings that are saved in the dataStore. The configuration depends on the following elements, which need to be defined:
-
-- dataSets
-- dataElements
-- categoryCombo
+Dataset forms are customized using configurations saved to the data store. The configurations can be made based on the following metadata for each data set:
+- `dataSets`
+- `dataElements`
+- `categoryCombinations`
+- `categoryOptions`
 
 An example:
 
 ```json
 {
+  "categoryOptions": {
+    "CATEGORY_OPTION_CODE_1": { "visible" : false}
+  },
+
   "categoryCombinations": {
     "CC_CODE1": {
       "viewType": "shortName"
@@ -323,7 +327,7 @@ To test on your local instance, the orgUnit, dataSet and period query parameters
 
 ## Basic configuration of the metadata
 
-Expected structure of the metadata:
+In the DHIS2 instance, navigate to:
 
 - _Maintenance_ -> _Data set_ -> _Edit_: Add all the data elements that need to be displayed.
 - _Maintenance_ -> _Data set_ -> _Manage sections_: Create a section for each table to display in the form.
