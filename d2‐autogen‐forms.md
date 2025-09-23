@@ -404,18 +404,24 @@ We can add `rules` to a specific data element to modify the state of other data 
   }
 }
 ```
-A data element rule has three params:
-- data elements to be affected
-- a condition that will be compared against the value of the current data element and
-- the `dataElements` rule type
 
-And the data element rule can have two types of conditions:
+A data element rule can have two types:
 - `disabled`
 - `visible`
 
 In the config above, we have a `disabled` rule and a `visible` rule for a data element with code `DATA_ELEMENT_CODE`. The `rules` config above is basically doing this:
 - When the value of the dataElement `DATA_ELEMENT_CODE` is equal to `false`, the data elements `DATA_ELEMENT_CODE_1` and `DATA_ELEMENT_CODE_2` will be disabled.
 - When the value of `DATA_ELEMENT_CODE` is equal to false, the data element with code `DATA_ELEMENT_CODE` is hidden.
+
+
+##### Rule config parameters
+
+A data element rule has three params:
+- data elements to be affected
+- a condition that will be compared against the value of the current data element and
+- the `dataElements` rule type
+
+##### Total config rules
 
 Similarly, we can apply data element rules to the totals config:
 ```
@@ -436,6 +442,38 @@ Similarly, we can apply data element rules to the totals config:
 }
 ```
 where DE_TO_HIDE is only visible when the result of the totals formula is less than 5. 
+
+##### Rules with multiple conditions
+
+We can also apply rules based on options for the data element values:
+```
+{
+  "dataElements": {
+    "DATA_ELEMENT_CODE": {
+      "rules": {
+        "disabled": {
+          "conditions": [
+            {
+              "condition": "OPTION_CODE_1",
+              "dataElements": ["DATA_ELEMENT_1", "DATA_ELEMENT_2"]
+            },
+            {
+              "condition": "OPTION_CODE_2",
+              "dataElements": ["DATA_ELEMENT_1"]
+            }
+          ],
+          "type": "option"
+        }
+      }
+    }
+  }
+}
+```
+where `OPTION_CODE_1` and `OPTION_CODE_2` are the values of the codes of the options in the option set.
+
+This config operates as follows:
+- When the data value of `DATA_ELEMENT_CODE` is `OPTION_CODE_1`, `DATA_ELEMENT_1` and `DATA_ELEMENT_2` will be disabled.
+- Similarly, when the data value of `DATA_ELEMENT_CODE` is `OPTION_CODE_2`, only `DATA_ELEMENT_1` disabled.
 
 
 #### Section rules
