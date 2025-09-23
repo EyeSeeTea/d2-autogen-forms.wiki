@@ -86,7 +86,31 @@ An example:
 }
 ```
 
-### View Types
+### Category combination customizations
+
+```json
+{
+  "categoryCombinations": {
+    "CC_CODE1": {
+      "viewType": "shortName"  // or "name" or "formName"
+    }
+  }
+}
+```
+This config will display the category combination by the view type ("name", "formName", "shortName") across the data entry form.
+
+### Category option customizations
+
+```json
+{
+  "categoryOptions": {
+    "CATEGORY_OPTION_CODE_1": { "visible" : false } // or true
+  }
+}
+```
+This config sets the visibility of a category option (i.e. `CATEGORY_OPTION_CODE_1`) across the form. 
+
+### Section view types
 
 #### View mode: Table
 ```
