@@ -628,8 +628,18 @@ Section contents can be optionally shown/hidden using a dataElement as toggle. I
   }
 }
 ```
-
 This means the section would only be visible when the value of DATA_ELEMENT_CODE is equal to `false`.
+
+Additionally, an optional `disabled` property can be provided. This will disable the section as opposed to hiding it. 
+```json
+{
+  "toggle": {
+    "code": "DE_CODE",
+    "type": "dataElement",
+    "disabled": "true"
+  }
+}
+```
 
 ### toggleMultiple
 
