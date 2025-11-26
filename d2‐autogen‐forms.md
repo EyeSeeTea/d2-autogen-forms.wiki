@@ -1125,4 +1125,4 @@ In the DHIS2 instance, navigate to:
 ## Autogen configurator app
 
 Using the autogen configurator app, a user can create, update and delete custom forms for any data set (with a code) without having to access the data store directly.
-<img width="1440" height="789" alt="Screenshot 2025-11-26 at 18 23 18" src="https://github.com/user-attachments/assets/8d7a1f6a-6c80-436b-a9f6-25b3585d716b" />
+![image](https://github.com/user-attachments/assets/8d7a1f6a-6c80-436b-a9f6-25b3585d716b)
