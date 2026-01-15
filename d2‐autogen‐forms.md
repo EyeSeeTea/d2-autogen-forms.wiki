@@ -517,7 +517,7 @@ Texts in different parts of a section can be customized. Similar to data element
 | `footer`    | `string` \| `{ code: string }` | Text displayed at the bottom of the section/dataset. |           |
 | `rowTotals` | `string` \| `{ code: string }` | Label for row totals when displayed.                 | `"Total"` |
 | `totals`    | `string` \| `{ code: string }` | Label for column totals.                             |           |
-| `tabLabel   | `string` \| `{ code: string }` | This label serves as the tab label and is taken from the first section within the tab (x.0 or x.1), determined by section order.                 |           |
+| `tabLabel`   | `string` \| `{ code: string }` | This label serves as the tab label and is taken from the first section within the tab (x.0 or x.1), determined by section order.                 |           |
 
 ```json
 {
