@@ -510,12 +510,14 @@ This will create this table:
 
 Texts in different parts of a section can be customized. Similar to data element texts, they can either be stored as strings or referenced from a constant that stores the string. `texts.totals` can be further customized to accept an array of strings, but only in cases where there are multiple total rows.
 
-| Property    | Type                           | Description                                          |
+
+| Property    | Type                           | Description                                          |           |
 | ----------- | ------------------------------ | ---------------------------------------------------- | --------- |
-| `header`    | `string` \| `{ code: string }` | Text displayed above the section/dataset.            |
-| `footer`    | `string` \| `{ code: string }` | Text displayed at the bottom of the section/dataset. |
+| `header`    | `string` \| `{ code: string }` | Text displayed above the section/dataset.            |           |
+| `footer`    | `string` \| `{ code: string }` | Text displayed at the bottom of the section/dataset. |           |
 | `rowTotals` | `string` \| `{ code: string }` | Label for row totals when displayed.                 | `"Total"` |
-| `totals`    | `string` \| `{ code: string }` | Label for column totals.                             |
+| `totals`    | `string` \| `{ code: string }` | Label for column totals.                             |           |
+| `tabLabel   | `string` \| `{ code: string }` | This label serves as the tab label and is taken from the first section within the tab (x.0 or x.1), determined by section order.                 |           |
 
 ```json
 {
