@@ -564,7 +564,7 @@ Each section is configured under the `sections` property using the section code 
 | Property      | Description                                                   | Type      |
 | ------------- | ------------------------------------------------------------- | --------- |
 | `totalDeCode` | Data element code where the calculated total should be stored | `string`  |
-| `disabled`    | If `true`, disables total calculation for this data element   | `boolean` |
+| `disabled`    | If `true`, disables the field so no info can be entered manually   | `boolean` |
 
 Example config:
 
