@@ -139,19 +139,22 @@ Configures individual data elements including validation rules, display options,
 
 | Property          | Description                                                                                                                                                        | Type                                      |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------- |
+| `disabled`        | When `true`, disables the data element, preventing user input.                                                                                                     | `boolean`                                 |
 | `disableComments` | When `true`, disables the ability to add comments to this data element. Useful for data elements where narrative context is not needed.                            | `boolean`                                 |
-| `rules`           | Defines conditional visibility or disabled state rules based on data element values. Rules can use single conditions or multiple conditions with an "option" type. | See [Rules Config](#rules-config)         |
+| `mirrorFrom`      | References another data element by code to mirror its value in read-only mode. Useful for displaying the same data in multiple locations.                          | `string` (data element code)              |
+| `rules`           | Defines conditional visibility, disabled state, enabled state, delete, or clear rules based on data element values. Rules can use single conditions or multiple conditions with an "option" type. | See [Rules Config](#rules-config)         |
 | `selection`       | Configures custom option sets and input widgets for data element value selection.                                                                                  | See [Selection Config](#selection-config) |
 | `texts`           | Customizes text labels for the data element using constants or direct strings. Can override header, footer, name, rowTotals, and totals labels.                    | See [Texts Config](#texts-example)        |
 
 #### Rules Config
 
-A data element rule can have two types:
+A data element rule can have multiple types:
 
-- `disabled`
-- `visible`
-
-Rules can be defined in two formats:
+- `disabled` - Disables the data element based on conditions
+- `enabled` - Enables the data element based on conditions (opposite of disabled)
+- `visible` - Shows/hides the data element based on conditions
+- `delete` - Deletes data values in OTHER data elements when a value-based condition is met
+- `clear` - Clears the data element's own value when a state-based condition is met (e.g., when disabled)
 
 **Single Condition rule config:**
 
@@ -224,6 +227,70 @@ Rule conditions can be boolean values wrapped in a string or calculations _(as s
 - Not equal: !=, !==
 - Equal: ==, ===
 
+**State Condition rule config:**
+
+Rules can also be based on the state of the data element itself (e.g., whether it is disabled):
+
+```json
+{
+  "dataElements": {
+    "DATA_ELEMENT_CODE": {
+      "rules": {
+        "clear": {
+          "type": "state",
+          "condition": "disabled"
+        }
+      }
+    }
+  }
+}
+```
+
+In this example, when `DATA_ELEMENT_CODE` enters a disabled state (through a `disabled` rule or other means), its own data value will be automatically cleared. This is useful for ensuring that disabled fields don't retain stale data.
+
+**Delete Rule:**
+
+The `delete` rule automatically removes data values in OTHER data elements when a value-based condition is met:
+
+```json
+{
+  "dataElements": {
+    "DATA_ELEMENT_CODE": {
+      "rules": {
+        "delete": {
+          "dataElements": ["DATA_ELEMENT_TO_DELETE"],
+          "condition": "false",
+          "type": "dataElements"
+        }
+      }
+    }
+  }
+}
+```
+
+When the value of `DATA_ELEMENT_CODE` equals `false`, the data value for `DATA_ELEMENT_TO_DELETE` will be automatically deleted. Unlike `clear`, `delete` affects other data elements, not the element where the rule is defined.
+
+**Clear Rule:**
+
+The `clear` rule is specifically for state-based conditions and clears the element's own value:
+
+```json
+{
+  "dataElements": {
+    "DATA_ELEMENT_CODE": {
+      "rules": {
+        "clear": {
+          "type": "state",
+          "condition": "disabled"
+        }
+      }
+    }
+  }
+}
+```
+
+This will clear the data value of `DATA_ELEMENT_CODE` when it enters a disabled state. The key difference from `delete` is that `clear` uses state conditions (not value conditions) and affects the same element (not other elements).
+
 #### Selection Config
 
 | Property     | Description                                                                                                                                                             | Type                                             |
@@ -251,6 +318,24 @@ The data element form name can be customized using the config. They can either b
 }
 ```
 
+#### Mirror From
+
+The `mirrorFrom` property allows a data element to display the value from another data element in read-only mode. This is useful when you need to display the same data in multiple locations within a form, but keeping only the original data element editable.
+
+Example configuration:
+
+```json
+{
+  "dataElements": {
+    "DATA_ELEMENT_DISPLAY": {
+      "mirrorFrom": "DATA_ELEMENT_SOURCE"
+    }
+  }
+}
+```
+
+In this example, `DATA_ELEMENT_DISPLAY` will always show the value from `DATA_ELEMENT_SOURCE`, and users will not be able to edit or comment the mirrored value. When the source value changes, the mirrored value updates automatically.
+
 ##### Constants
 
 Constants are DHIS2 constant objects that store reusable text values. They are referenced in configurations using `{ "code": "CONSTANT_CODE" }` syntax. The system automatically resolves these references to their `displayDescription` values.
@@ -267,11 +352,13 @@ This is the most comprehensive configuration section, controlling dataset-level 
 
 | Property          | Description                                                                             | Type                                                  |
 | ----------------- | --------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| `customCss`       | [Custom CSS](#custom-css) styles to apply to the entire dataset form.                                 | `string`                                              |
 | `disableComments` | Disables comments for all sections in this dataset unless overridden at section level.  | `boolean`                                             |
-| `viewType`        | Default view type for all sections. Can be overridden per section.                      | See [View Types config](#view-types).                 |
-| `texts`           | Dataset-level text customizations (header, footer, etc.).                               | See [Texts config](#texts-configuration)              |
-| `showIndex`       | Shows index numbers based on tab and section order. Can be overridden at section level. | See [showIndex config](#show-index)                   |
+| `rules`           | Dataset-level rules for displaying warnings or blocking entry based on conditions.      | See [Data Form Rules config](#data-form-rules)        |
 | `sections`        | Section-specific configurations keyed by section code.                                  | See [Sections Configuration](#sections-configuration) |
+| `showIndex`       | Shows index numbers based on tab and section order. Can be overridden at section level. | See [showIndex config](#show-index)                   |
+| `texts`           | Dataset-level text customizations (header, footer, etc.).                               | See [Texts config](#texts-configuration)              |
+| `viewType`        | Default view type for all sections. Can be overridden per section.                      | See [View Types config](#view-types).                 |
 
 #### View Types
 
@@ -287,6 +374,7 @@ This is the most comprehensive configuration section, controlling dataset-level 
 | `"grid-with-periods"`           | Grid with multiple period columns                    | Time series data entry                    |
 | `"grid-with-subnational-ous"`   | Grid with sub-national organization units            | Regional/district-level data              |
 | `"grid-indicators-calculated"`  | Grid with calculated indicators and virtual columns  | Indicator calculation forms               |
+
 
 ##### View mode: Table
 
@@ -506,6 +594,61 @@ This will create this table:
   viewType: "matrix-grid"
 ```
 
+#### Data Form Rules
+
+Dataset-level rules allow you to display warnings or block data entry based on conditions such as the selected period. This is useful for preventing data entry during specific time periods or displaying important messages to users.
+
+**Configuration:**
+
+```json
+{
+  "dataSets": {
+    "DATASET_CODE": {
+      "rules": [
+        {
+          "conditions": {
+            "periodIn": ["2024", "202401", "2024Q1"]
+          },
+          "action": {
+            "type": "displayWarning",
+            "text": "Warning: Data entry is restricted for this period.",
+            "blockEntry": true
+          }
+        }
+      ]
+    }
+  }
+}
+```
+
+| Property                 | Type                           | Description                                                              |
+| ------------------------ | ------------------------------ | ------------------------------------------------------------------------ |
+| `conditions.periodIn`    | `string[]`                     | Array of period IDs where this rule applies                              |
+| `action.type`            | `"displayWarning"`             | Type of action (currently only displayWarning is supported)              |
+| `action.text`            | `string` \| `{ code: string }` | Warning message text or constant reference                               |
+| `action.blockEntry`      | `boolean`                      | If `true`, prevents data entry when the warning is displayed             |
+
+#### Custom CSS
+
+You can apply custom CSS styles to an entire dataset form using the `customCss` property. This allows for advanced styling and customization beyond the standard configuration options.
+
+Example configuration:
+
+```json
+{
+  "dataSets": {
+    "DATASET_CODE": {
+      "customCss": "input { min-width: 200px; }"
+    }
+  }
+}
+```
+
+The CSS will be injected into the page and applied to all elements within the dataset form. You can target specific elements using standard CSS selectors.
+
+**Note:** Be careful with custom CSS as it can affect the layout and usability of the form if not properly tested.
+
+
 #### Texts Configuration
 
 Texts in different parts of a section can be customized. Similar to data element texts, they can either be stored as strings or referenced from a constant that stores the string. `texts.totals` can be further customized to accept an array of strings, but only in cases where there are multiple total rows.
@@ -540,11 +683,15 @@ Each section is configured under the `sections` property using the section code 
 | --------------------- | ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------- |
 | `calculateTotals`     | Configuration for automatic total calculations per section.                                                  | See [Calculate Totals config](#calculate-totals)         |
 | `columnsDescriptions` | Descriptions for columns keyed by column identifier.                                                         | See [Column descriptions config](#column-descriptions)   |
+| `disabled`            | When `true`, disables the entire section, preventing data entry in all fields.                               | `boolean`                                                |
 | `disableComments`     | Overrides dataset-level comment setting for this section.                                                    | `boolean`                                                |
+| `firstColumnConfig`   | Configuration for the first column appearance and behavior.                                                  | See [First Column Config](#first-column-config)          |
 | `groupDescriptions`   | Descriptions for row groups keyed by group identifier.                                                       | See [Group descriptions config](#group-descriptions)     |
 | `indicators`          | Indicator positioning and configuration within the section.                                                  | See [Indicators config](#indicators)                     |
+| `indicatorsConfig`    | Advanced indicator configuration including positioning and custom headers.                                   | See [Indicators config](#indicators)                     |
 | `periods`             | Configures period display for time-based views.                                                              | See [Period Configuration](#period)                      |
 | `rows`                | Row configuration for grid-indicators-calculated view type.                                                  | See [Grid Rows config](#rows)                            |
+| `rowsConfig`          | Row-specific configuration for grid-disaggregated-cocs and grid-category-columns view types.                                            | See [Rows Config](#rows-config)                          |
 | `showIndex`           | Overrides dataset-level index display setting.                                                               | See [showIndex config](#show-index)                      |
 | `sortRowsBy`          | Field name to sort rows by.                                                                                  | `string`                                                 |
 | `styles`              | Custom styling for section elements (title, columns, rows, totals).                                          | See [Styles Configuration](#styles)                      |
@@ -628,6 +775,58 @@ where `Combined`, `Community`, `Private`, `Public` are the column names from the
 
 The column descriptions can also be controlled by a data element. As seen above, `DATA_ELEMENT_COMBINED` is the code of the data element used to change the value of the column description for the Combined column.
 
+##### First Column Config
+
+The first column of grid-based views can be customized with width and header text. This is useful for tables, grids, and grid-with-totals view types.
+
+| Property | Type                           | Description                                          |
+| -------- | ------------------------------ | ---------------------------------------------------- |
+| `width`  | `number`                       | Width of the first column in pixels                  |
+| `header` | `string` \| `{ code: string }` | Custom header text or constant reference for column  |
+
+Example configuration:
+
+```json
+{
+  "SECTION_CODE": {
+    "viewType": "grid",
+    "firstColumnConfig": {
+      "width": 250,
+      "header": { "code": "FIRST_COLUMN_HEADER_CONSTANT" }
+    }
+  }
+}
+```
+
+##### Rows Config
+
+For `grid-disaggregated-cocs` and `grid-category-columns` view types, rows can be individually configured to control visibility, custom naming, and hide specific rows.
+
+| Property          | Type      | Description                                                     |
+| ----------------- | --------- | --------------------------------------------------------------- |
+| `cellsVisible`    | `boolean` | Controls whether cells in this row are visible                  |
+| `rowNameConstant` | `string`  | Constant code to use for the row name                           |
+| `hide`            | `boolean` | When `true`, completely hides this row from the form            |
+
+Example configuration:
+
+```json
+{
+  "SECTION_CODE": {
+    "viewType": "grid-disaggregated-cocs",
+    "rowsConfig": {
+      "ROW_KEY_1": {
+        "cellsVisible": true,
+        "rowNameConstant": "ROW_NAME_CONSTANT_CODE"
+      },
+      "ROW_KEY_2": {
+        "hide": true
+      }
+    }
+  }
+}
+```
+
 ##### Indicators
 
 Support for indicators works for viewType: `table`, `grid`, `grid-with-periods` and `grid-with-cat-option-combos`. By default indicators will be rendered at the end of each section.
@@ -657,6 +856,30 @@ For viewTypes: `table` and `grid-with-periods` we can modify the position of an 
   }
 }
 ```
+
+You can add custom headers to `before` or `after` indicators using `indicatorsConfig`:
+
+```json
+{
+  "SECTION_CODE": {
+    "indicatorsConfig": {
+      "position": "end",
+      "before": {
+        "headers": ["Custom Header Text", { "code": "CONSTANT_CODE" }]
+      },
+      "after": {
+        "headers": ["right column title"]
+      }
+    }
+  }
+}
+```
+
+| Property             | Type                                                       | Description                                                      |
+| -------------------- | ---------------------------------------------------------- | ---------------------------------------------------------------- |
+| `position`           | `"start"` \| `"end"`                                      | Where to render indicators (start or end of section)             |
+| `before.headers`     | `Array<string \| { code: string }>`                        | Headers to display before the indicators section                 |
+| `after.headers`      | `Array<string \| { code: string }>`                        | Headers to display after the indicators section                  |
 
 ##### Period
 
@@ -906,6 +1129,7 @@ This means the section would only be visible when the value of `DATA_ELEMENT_COD
 | `formula`           | `string`                           | JavaScript expression for calculation using `#{CODE}` placeholders |
 | `formulas`          | `Record<string, FormulaConfig>`    | Multiple named formulas with individual rules                      |
 | `rules`             | `RuleConfig`                       | Conditional visibility/disabled rules for the total                |
+| `strict`            | `boolean`                          | When `true`, empty data values are not converted to 0 in formulas. Defaults to `false`. |
 | `texts`             | `{ name?: string, code?: string }` | Display labels for the total                                       |
 
 - For horizontal totals we need to activate the checkbox **Show row totals** in the edit section modal in Maintenance -> Dataset -> Manage Section. Then in the json config we can include a `rowTotals` attribute to the `texts` section to control the name of the column.
@@ -942,6 +1166,22 @@ or we can use a constant code:
 ```
 
 The formula above sums the data values in `DATA_ELEMENT_1` and `DATA_ELEMENT_2`.
+
+**Strict Mode for Totals:**
+
+By default, empty data values are converted to 0 when calculating totals. You can change this behavior by setting `strict` to `true`:
+
+```json
+{
+  "totals": {
+    "dataElementsCodes": ["DATA_ELEMENT_1", "DATA_ELEMENT_2"],
+    "formula": "<%= DATA_ELEMENT_1 + DATA_ELEMENT_2 %>",
+    "strict": true
+  }
+}
+```
+
+When `strict` is `true`, if either `DATA_ELEMENT_1` or `DATA_ELEMENT_2` is empty, the total calculation will not automatically treat it as 0. This is useful when you want to distinguish between a value of 0 and a missing value.
 
 We might also need to add a different formula for each column, for this we can use the `formulas` object that allows a reference to each column by its name:
 
