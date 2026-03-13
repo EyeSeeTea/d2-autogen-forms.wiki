@@ -357,6 +357,7 @@ This is the most comprehensive configuration section, controlling dataset-level 
 | `rules`           | Dataset-level rules for displaying warnings or blocking entry based on conditions.      | See [Data Form Rules config](#data-form-rules)        |
 | `sections`        | Section-specific configurations keyed by section code.                                  | See [Sections Configuration](#sections-configuration) |
 | `showIndex`       | Shows index numbers based on tab and section order. Can be overridden at section level. | See [showIndex config](#show-index)                   |
+| `showNavigation`  | Displays a Previous/Next navigation bar below tabbed sections. _Since v1.4.0._         | See [Tab Navigation config](#tab-navigation)          |
 | `texts`           | Dataset-level text customizations (header, footer, etc.).                               | See [Texts config](#texts-configuration)              |
 | `viewType`        | Default view type for all sections. Can be overridden per section.                      | See [View Types config](#view-types).                 |
 
@@ -1023,6 +1024,36 @@ The sections will be arranged as tabs according to the `order` property which mu
 - All sections with the same "tab" number before the decimal will be in the same tab.
 - The sections in each tab will be arranged according to the order number after the decimal in an ascending order.
 - `tabs.order` can support string or number types. String types are most preferred when the section order number is greater than 9 e.g. 0.10, 1.11, 2.21.
+
+##### Tab Navigation
+
+> _Available since v1.4.0_
+
+When a dataset has tabbed sections, you can enable a bottom navigation bar that allows users to move sequentially between tabs using Previous/Next buttons and see their current position (e.g. "3/7").
+
+This is configured at the **dataset level** (not section level):
+
+```json
+{
+  "dataSets": {
+    "DATASET_CODE": {
+      "showNavigation": true
+    }
+  }
+}
+```
+
+| Property         | Type      | Description                                                                 |
+| ---------------- | --------- | --------------------------------------------------------------------------- |
+| `showNavigation` | `boolean` | When `true`, displays a navigation bar below the active tab panel content.  |
+
+**Behavior:**
+
+- The navigation bar shows three elements: a **Previous** button (left), a **position indicator** X/Y (center), and a **Next** button (right).
+- **Previous** is disabled on the first visible tab; **Next** is disabled on the last visible tab.
+- The position indicator counts only **visible** tabs — tabs hidden by visibility rules (`tabs.rules.visible`, toggles, etc.) are excluded from both the position and total count.
+- The "Others" tab (sections without `tabs.active: true`) is excluded from the navigation sequence.
+- If the active tab becomes hidden (e.g. due to a visibility rule change), the navigation automatically switches to the first visible tab.
 
 ##### Toggle Configuration
 
